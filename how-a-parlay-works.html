@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How a parlay really works</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#0d0d0d;--mute:#62626b;--line:#e4e4e8;--card:#f5f5f7;--raise:#fff;--good:#087a4b;--bad:#c5372c;--blue:#3a55e8;--violet:#8a5cf0;--a:#cfe0ff;--b:#ffd9e6;--c:#ffe9c7;--dot:#14141a}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0c0e;--ink:#f3f3f5;--mute:#a2a2ad;--line:#2b2b31;--card:#17171a;--raise:#222227;--good:#3ecf8e;--bad:#ff7a6e;--blue:#8c9dff;--violet:#b99aff;--a:#1c2c55;--b:#4a2140;--c:#4b3518;--dot:#fff}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Inter,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+#bar{position:fixed;inset:0 auto auto 0;height:3px;width:100%;transform-origin:0 0;transform:scaleX(0);background:var(--ink);z-index:9}
+header{max-width:980px;margin:0 auto;padding:88px 24px 36px;text-align:center}
+.eyebrow,.num{color:var(--mute);font-size:14px}
+h1{font-size:clamp(40px,8vw,84px);line-height:1.02;letter-spacing:-.045em;font-weight:600;margin:18px 0 22px;text-wrap:balance}
+.lede{font-size:clamp(18px,2.4vw,22px);line-height:1.45;color:var(--mute);max-width:640px;margin:0 auto;text-wrap:pretty}
+main{padding:0 24px 80px}
+main>section>*,nav{max-width:680px;margin-inline:auto}
+main>section{padding-top:84px;scroll-margin-top:0}
+main>section>figure,.hero{max-width:980px;margin:36px auto}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.12;letter-spacing:-.03em;font-weight:600;margin-top:6px;margin-bottom:20px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 4px;letter-spacing:-.01em;font-weight:600}
+p{margin-top:0;margin-bottom:20px;text-wrap:pretty}
+.big{font-size:clamp(23px,3.2vw,31px);line-height:1.3;letter-spacing:-.02em;margin-block:44px}
+nav{border-block:1px solid var(--line);padding:18px 0;columns:2;column-gap:32px;font-size:15px}
+nav a{display:block;color:var(--mute);text-decoration:none;padding:4px 0}nav a:hover{color:var(--ink)}
+@media(max-width:560px){nav{columns:1}header{padding-top:60px}main{padding-inline:16px}}
+figure{margin:0}
+.fig{background:var(--card);border-radius:24px;padding:clamp(18px,3.4vw,36px)}
+figcaption{color:var(--mute);font-size:14px;line-height:1.5;margin-top:12px;text-align:center;text-wrap:balance}
+.hero .stage{position:relative;height:clamp(300px,46vw,440px);border-radius:28px;overflow:hidden;background:radial-gradient(80% 110% at 8% 12%,var(--a),transparent 70%),radial-gradient(80% 110% at 92% 20%,var(--b),transparent 70%),radial-gradient(90% 110% at 55% 110%,var(--c),transparent 70%),var(--card)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px 28px;margin-bottom:26px;align-items:end}
+.ctl label{display:block;font-size:14px;color:var(--mute)}
+.ctl label span{display:flex;justify-content:space-between;gap:12px}.ctl output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:28px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
+input[type=number]{width:100%;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--raise);color:var(--ink);margin-top:6px}
+button{font:inherit;font-size:14px;font-weight:500;color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--mute)}button[aria-pressed=true],button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.replay{position:absolute;right:16px;top:16px;z-index:2}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:18px 24px;margin-top:24px}
+.stat b{display:block;font-size:clamp(24px,3.4vw,34px);line-height:1.15;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.stat span{font-size:14px;color:var(--mute);line-height:1.4;display:block;margin-top:4px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.leg{display:grid;grid-template-columns:auto 1fr 1.4fr auto;gap:14px 20px;align-items:center;background:var(--raise);border-radius:16px;padding:12px 16px;margin-bottom:8px}
+.leg label{font-size:13px;color:var(--mute)}.leg label span{display:flex;justify-content:space-between}.leg input[type=number]{margin-top:2px;padding:5px 10px}.leg strong{font-variant-numeric:tabular-nums}.x{border:0;background:none;color:var(--mute);min-width:40px;padding:0}
+@media(max-width:620px){.leg{grid-template-columns:1fr auto}.leg label{grid-column:1/-1}.leg .x{grid-row:1;grid-column:2}}
+.eq{font-size:clamp(17px,2.6vw,25px);letter-spacing:-.01em;line-height:1.5;margin-top:22px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.eq i{font-style:normal;color:var(--mute)}
+.waffle{display:grid;grid-template-columns:repeat(20,1fr);gap:5px}.waffle i{aspect-ratio:1;border-radius:50%;background:var(--good);transition:background .35s,transform .35s}.waffle i.cut{background:var(--bad);transform:scale(.62)}
+svg{display:block;width:100%;overflow:visible}svg text{font-size:12px;fill:var(--mute);font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-bottom:12px}.key i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;align-items:center}
+.two canvas,.sim canvas,#heat{width:100%;display:block;border-radius:14px}
+.panel{background:var(--raise);border-radius:18px;padding:18px}
+.bars{display:grid;gap:14px}.barrow{display:grid;grid-template-columns:minmax(88px,150px) 1fr auto;gap:14px;align-items:center;font-size:14px}.barrow div{height:26px;border-radius:7px;background:var(--line);overflow:hidden}.barrow div i{display:block;height:100%;border-radius:7px;transition:width .3s;min-width:2px}.barrow b{min-width:66px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.barrow{grid-template-columns:1fr auto}.barrow div{grid-column:1/-1;grid-row:2}}
+.say{margin:20px 0 0;font-size:15.5px;line-height:1.55}
+.note{border-left:3px solid var(--ink);padding:2px 0 2px 20px;margin-block:30px}
+.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:500}
+ol.rules{padding:0;list-style:none;counter-reset:r}ol.rules li{counter-increment:r;border-top:1px solid var(--line);padding:18px 0 18px 52px;position:relative}ol.rules li:before{content:counter(r);position:absolute;left:4px;font-size:22px;font-weight:600}
+details{border-top:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:500}details p{margin:12px 0 0;color:var(--mute);font-size:16px}
+.foot{color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<header>
+  <div class="eyebrow">An interactive guide</div>
+  <h1>How a parlay really works</h1>
+  <p class="lede">One ticket, several bets, and a payout that looks too good. Here is the maths underneath, with every part of it yours to move.</p>
+</header>
+<main>
+<figure class="hero">
+  <div class="stage"><canvas id="hero" role="img" aria-label="1,000 five-leg tickets pass through five coin-flip legs. On average 500, 250, 125, 63 and then 31 survive."></canvas><button class="replay" id="replay">Replay</button></div>
+  <figcaption>1,000 tickets, five coin-flip legs. On average, 31 make it to the end.</figcaption>
+</figure>
+<nav aria-label="Contents" id="toc"></nav>
+
+<section id="s1"><div class="num">01</div><h2>A parlay is one bet that keeps rolling</h2>
+<p>Put $100 on a game. If it wins, put everything you get back on the next game. Then again. That is a parlay: the ticket just makes the promise up front, and you can't stop halfway.</p>
+<p>Two things get multiplied. The <strong>payouts</strong> multiply, which is the part on the advert. The <strong>chances</strong> multiply too, which is the part that isn't.</p>
+<figure><div class="fig" id="f1"></div><figcaption>Build a ticket. Set the odds, then your honest guess at how often each leg wins.</figcaption></figure>
+<p>The number to look at is not the payout. It's the gap between how often the ticket hits and how often it <em>needs</em> to hit.</p></section>
+
+<section id="s2"><div class="num">02</div><h2>The book's cut stacks up</h2>
+<p>At -110 on a coin flip, you risk $110 to win $100. A fair price would be even money. The difference is small: the book keeps about 4.5 cents of each dollar, on average.</p>
+<p>In a parlay, whatever survives the first cut gets cut again on the second leg, then the third.</p>
+<figure><div class="fig" id="f2"></div><figcaption>Each dot is $1 of a $100 stake, on average, over many coin-flip tickets.</figcaption></figure>
+<p>You don't feel this as a fee. You feel it as a payout that is a bit smaller than it should be, on a bet you rarely win anyway. That makes it very hard to notice.</p></section>
+
+<section id="s3"><div class="num">03</div><h2>But multiplying works both ways</h2>
+<p>If the cut compounds, so does an advantage. At -110, a leg breaks even when it wins 52.4% of the time. Below that line, each extra leg makes the ticket worse. Above it, each extra leg makes the expected return better.</p>
+<figure><div class="fig" id="f3"></div><figcaption>Every combination of leg count and win chance at -110. Tap anywhere, or use the sliders.</figcaption></figure>
+<p class="big">The line never moves. One leg or ten, each one needs to win 52.4% of the time.</p>
+<p>So "parlays are a bad bet" is not quite right. Parlays of bad bets are worse bets. The trouble is that beating 52.4% is hard, and a big payout tempts people to add legs they'd never bet alone.</p></section>
+
+<section id="s4"><div class="num">04</div><h2>Small mistakes compound too</h2>
+<p>You never know a leg's true chance. You have an estimate. On a single bet, being two points too confident costs a little. In a parlay you make that mistake on every leg.</p>
+<figure><div class="fig" id="f4"></div><figcaption>The blue line is what you believe. The shaded band is what you get if your estimate is off in either direction.</figcaption></figure>
+<p>Your mistakes aren't random, either. You put a leg on the ticket <em>because</em> you like it, so the legs you choose are the ones you are most likely to have overrated.</p></section>
+
+<section id="s5"><div class="num">05</div><h2>Same edge, very different ride</h2>
+<p>Expected return is an average, and nobody lives in the average. Here are two bettors with the same picks and the same money. One bets the legs separately. The other ties them together.</p>
+<figure><div class="fig sim" id="f5"></div><figcaption>300 simulated seasons of 200 rounds. $20 is staked each round, from $1,000. Betting stops when the money runs out.</figcaption></figure>
+<p>With an edge, the parlay's average is often higher while more of its seasons end in the red. Push the legs up to 8 and a few big seasons carry the whole average. If yours isn't one of them, the average is no comfort.</p></section>
+
+<section id="s6"><div class="num">06</div><h2>So how much should you stake?</h2>
+<p>There is a well-known answer, the <strong>Kelly criterion</strong>: the fraction of your bankroll that makes it grow fastest over time, if your win chance is right. Stake more than that and you take more risk for <em>less</em> growth.</p>
+<figure><div class="fig" id="f6"></div><figcaption>Long-run growth per ticket at each stake size. The dots mark the best stake.</figcaption></figure>
+<p>The best parlay stake is a fraction of the best single stake. And if the games are played one after another, betting them one at a time at Kelly, at the same odds, always grows your money at least as fast as the parlay. It has to: a parlay is one particular way of betting them in turn, and a clumsy one, because it forces you to go all in on every leg after the first.</p>
+<p>Many careful bettors use a quarter or half of Kelly, because the win chance is only a guess.</p></section>
+
+<section id="s7"><div class="num">07</div><h2>Same-game parlays change the rules</h2>
+<p>Everything so far assumed that one leg tells you nothing about another. In one game, that breaks. If a quarterback throws for 300 yards, somebody caught those passes.</p>
+<figure><div class="fig" id="f7"></div><figcaption>Each point is one simulated game. Right of the vertical line, leg 1 wins. Above the horizontal line, leg 2 wins. Green games cash the ticket.</figcaption></figure>
+<p>When two legs help each other, the ticket hits more often than multiplying says. That would be a gift, except that the book can model it too and lowers the price to match. When legs fight each other, such as a low total and a quarterback's over, multiplying flatters you.</p>
+<p>That is what makes these tickets hard to judge. With separate games you can check the price by multiplying. Here the right answer hangs on a correlation you can't see, and the book probably has a better guess at it than you do.</p></section>
+
+<section id="s8"><div class="num">08</div><h2>Why it always feels so close</h2>
+<p>"Lost by one leg" feels like bad luck. It's the most ordinary thing a long parlay does.</p>
+<figure><div class="fig" id="f8"></div><figcaption>How many legs win on a ticket, on average.</figcaption></figure>
+<p>A near miss is not evidence that you're close to winning. It pays the same as missing every leg.</p></section>
+
+<section id="s9"><div class="num">09</div><h2>One leg left</h2>
+<p>Everything has won but the last game. You can bet the other side to guarantee something. What does that safety cost?</p>
+<figure><div class="fig" id="f9"></div><figcaption>A ticket that returns $700. The other side of the last leg is offered at -110.</figcaption></figure>
+<p>If the last leg is a coin flip, hedging costs a little on average, because you pay the book's cut once more. That can still be the right choice. If the locked amount would matter to you, paying for certainty is reasonable. A cash-out button is the same trade, with the price chosen by the book.</p></section>
+
+<section id="s10"><div class="num">10</div><h2>The relatives</h2>
+<p>Books sell parlays in several shapes. Each one changes a different part of the maths.</p>
+<figure><div class="fig" id="f10"></div><figcaption>Switch between a round robin, a teaser and a profit boost.</figcaption></figure></section>
+
+<section id="s11"><div class="num">11</div><h2>What to take with you</h2>
+<ol class="rules">
+<li><strong>Judge the gap, not the payout.</strong> How often does it hit, and how often must it?</li>
+<li><strong>Only add a leg you'd bet alone.</strong> A "safe" -500 favourite adds 20% to the payout and must win 83.3% of the time to pay its way.</li>
+<li><strong>Stake less than on a single.</strong> Usually a lot less.</li>
+<li><strong>Doubt your estimates.</strong> Then doubt them once per leg.</li>
+<li><strong>Be suspicious of same-game prices.</strong> You can't check them by multiplying.</li>
+<li><strong>If it's for fun, call it that.</strong> Decide the amount first and count it as spent.</li>
+</ol>
+<details><summary>What if a leg pushes?</summary><p>Usually it drops out and the ticket pays as if you'd never picked it. A 3-leg ticket at -110 returns $695.79 per $100. After one push it returns $364.46. Same-game parlays and teasers can differ, so read your book's rules.</p></details>
+<details><summary>Can a parlay ever beat separate bets?</summary><p>Yes: when legs are correlated and the price ignores it, when a boost is big enough, when a bet limit stops you staking what you'd like on one game, or when the games overlap so you can't bet them in turn.</p></details>
+<details><summary>What this guide assumes</summary><p>Apart from section 7, legs are independent. "Win chance" ignores pushes. The simulations use random draws, so they change on each run. Statements about how books price things are general, and no specific book's prices were checked.</p></details>
+<p class="foot" style="margin-top:36px">Betting should stay affordable and fun. If it stops being either, in the US you can call or text 1-800-GAMBLER.</p>
+</section>
+</main>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e};
+const D=21/11,BE=1/D;
+const pct=(x,k=1)=>Number.isFinite(x)?(x*100).toFixed(k).replace(/^-(0(\.0*)?)$/,"$1")+"%":"–",spct=(x,k=1)=>(x>5e-5?"+":"")+pct(x,k);
+const usd=(x,k)=>{if(!Number.isFinite(x))return"–";const w=k??(Math.abs(x)<1e4&&Math.abs(x%1)>.004?2:0);return(x<-.004?"-":"")+"$"+Math.abs(x).toLocaleString("en-US",{minimumFractionDigits:w,maximumFractionDigits:w})};
+const dec=o=>o>=100?1+o/100:o<=-100?1+100/-o:NaN,amer=p=>!(p>0&&p<1)?"–":p>=.5?String(Math.round(-100*p/(1-p))):"+"+Math.round(100*(1-p)/p).toLocaleString("en-US");
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),tone=x=>x>5e-5?"good":x<-5e-5?"bad":"";
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const redraws=[];const onsize=(e,f)=>{redraws.push(f);let w=0;new ResizeObserver(()=>{const n=e.clientWidth;if(n&&n!==w){w=n;f()}}).observe(e)};
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>redraws.forEach(f=>f()));
+function slider(box,label,min,max,step,value,fmt,on){const l=el("label","",`<span>${label}<output></output></span>`),i=el("input");Object.assign(i,{type:"range",min,max,step});i.value=value;const o=$("output",l);const show=()=>{o.textContent=fmt(+i.value);i.setAttribute("aria-valuetext",fmt(+i.value))};i.oninput=()=>{show();on(+i.value)};show();l.append(i);box.append(l);return{set(v){i.value=v;show()}}}
+function pick(box,items,at,on){const w=el("div","btns");items.forEach((t,i)=>{const b=el("button","",t);b.setAttribute("aria-pressed",i===at);b.onclick=()=>{[...w.children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));on(i)};w.append(b)});box.append(w)}
+const stats=(box,rows)=>{box.innerHTML=rows.map(([v,l,t])=>`<div class="stat"><b class="${t||""}">${v}</b><span>${l}</span></div>`).join("")};
+const bars=(box,rows)=>{const m=Math.max(...rows.map(r=>Math.abs(r[1])),1e-9);box.innerHTML=rows.map(([l,v,t,c])=>`<div class="barrow"><span>${l}</span><div><i style="width:${Math.abs(v)/m*100}%;background:var(--${c})"></i></div><b>${t}</b></div>`).join("")};
+function ticks(a,b,n=5){const r=(b-a||1)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(k=>k*p>=r)*p,o=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-6;v+=s)o.push(Math.abs(v)<s*1e-6?0:v);return o}
+function plot(box,{lines,band,dots=[],y0,y1,yf,xf,xt,H=290,vx,xl}){const W=Math.max(box.clientWidth,260),all=lines.flatMap(l=>l.p),xs=all.map(p=>p[0]),ys=[...all.map(p=>p[1]),...(band||[]).flatMap(b=>[b[1],b[2]])];const x0=Math.min(...xs),x1=Math.max(...xs);y0??=Math.min(0,...ys);y1??=Math.max(0,...ys);const L=58,R=10,T=10,B=42,X=v=>L+(v-x0)/(x1-x0||1)*(W-L-R),Y=v=>T+(1-(v-y0)/(y1-y0||1))*(H-T-B),cl=v=>Math.max(y0,Math.min(y1,v));
+let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" aria-hidden="true">`;for(const t of ticks(y0,y1))s+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--${t===0?"mute":"line"})"/><text x="${L-9}" y="${Y(t)+4}" text-anchor="end">${yf(t)}</text>`;
+for(const t of xt||ticks(x0,x1,W<480?4:7))s+=`<text x="${X(t)}" y="${H-22}" text-anchor="middle">${xf(t)}</text>`;if(xl)s+=`<text x="${(L+W-R)/2}" y="${H-3}" text-anchor="middle">${xl}</text>`;
+if(band)s+=`<path d="M${band.map(b=>X(b[0])+","+Y(cl(b[1]))).join("L")}L${[...band].reverse().map(b=>X(b[0])+","+Y(cl(b[2]))).join("L")}Z" fill="var(--blue)" opacity=".13"/>`;
+if(vx!==undefined)s+=`<line x1="${X(vx)}" x2="${X(vx)}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+for(const l of lines){const q=l.p.filter(p=>p[1]>=y0-(y1-y0)*.02);s+=`<path d="M${q.map(p=>X(p[0])+","+Y(cl(p[1]))).join("L")}" fill="none" stroke="var(--${l.c})" stroke-width="2.5" stroke-linejoin="round" ${l.d?'stroke-dasharray="5 5"':""}/>`}
+for(const d of dots)s+=`<circle cx="${X(d[0])}" cy="${Y(cl(d[1]))}" r="6" fill="var(--${d[2]})" stroke="var(--raise)" stroke-width="2"/>`;box.innerHTML=s+"</svg>"}
+function canvas(c,h){const r=Math.min(devicePixelRatio||1,2),w=c.clientWidth||300;c.width=w*r;c.height=h*r;c.style.height=h+"px";const g=c.getContext("2d");g.setTransform(r,0,0,r,0,0);return[g,w,h]}
+const key=a=>`<div class="key">${a.map(([c,t])=>`<span><i style="background:var(--${c})"></i>${t}</span>`).join("")}</div>`;
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+function Phi(z){const t=1/(1+.2316419*Math.abs(z)),q=Math.exp(-z*z/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return z<0?q:1-q}
+function inv(p){let a=-8,b=8;for(let i=0;i<60;i++){const m=(a+b)/2;Phi(m)<p?a=m:b=m}return(a+b)/2}
+
+// contents and progress
+$("#toc").innerHTML=[...document.querySelectorAll("section")].map(s=>`<a href="#${s.id}">${$("h2",s).textContent}</a>`).join("");
+$("#toc").onclick=e=>{const a=e.target.closest("a");if(a){e.preventDefault();$(a.getAttribute("href")).scrollIntoView({behavior:still?"auto":"smooth"})}};
+addEventListener("scroll",()=>{const d=document.documentElement;$("#bar").style.transform=`scaleX(${d.scrollTop/Math.max(1,d.scrollHeight-d.clientHeight)})`},{passive:true});
+
+// hero
+{const c=$("#hero"),N=1000,left=[1000,500,250,125,63,31];let dots,raf,t0;
+const deal=()=>{const o=[...Array(N).keys()].sort(()=>Math.random()-.5);dots=[];o.forEach((id,k)=>{let die=6;for(let g=1;g<=5;g++)if(k>=left[g]){die=g;break}dots[id]={die,delay:Math.random()*2.2,lane:Math.random(),v:Math.random()}})};
+const T=5.6,END=9.4;
+function draw(t){const[g,w,h]=[ctx,W,H];g.clearRect(0,0,w,h);const pad=w*.05,span=w*.9,gx=k=>pad+span*(k/6),top=h*.27,bot=h*.68,ink=css("--dot"),good=css("--good"),r=w<520?1.5:2.3,passed=[0,0,0,0,0,0];
+g.strokeStyle=ink;g.globalAlpha=.22;for(let k=1;k<=5;k++){g.beginPath();g.moveTo(gx(k),top-16);g.lineTo(gx(k),bot+16);g.stroke()}
+for(const d of dots){const u=(t-d.delay)/T;if(u<0)continue;passed[0]++;const at=d.die===6?1.02:d.die/6,x=pad+span*Math.min(u,at),mid=(top+bot)/2;const crossed=Math.min(5,Math.floor(u*6+1e-6));for(let k=1;k<=crossed&&k<d.die;k++)passed[k]++;
+const squeeze=1-.45*Math.min(u,1);let y=mid+(d.lane-.5)*(bot-top)*squeeze,a=.8;g.fillStyle=ink;if(d.die<6&&u>=at){const f=Math.min(1,(u-at)*T/.75),n=left[d.die-1]-left[d.die],to=bot+12-d.lane**1.6*h*.3*Math.sqrt(n/500);y+=(to-y)*f*f;g.globalAlpha=.8-.5*f;g.beginPath();g.arc(x+f*(d.v*.72+.03)*span/6,y,r,0,7);g.fill();continue}
+if(d.die===6&&u>5/6)g.fillStyle=good;g.globalAlpha=a;g.beginPath();g.arc(x+(d.die===6&&u>1?-d.v*14:0),y,d.die===6&&u>5/6?r*1.5:r,0,7);g.fill()}
+g.globalAlpha=1;g.fillStyle=ink;g.textAlign="center";const fs=w<520?15:24;for(let k=0;k<=5;k++){const x=k===0?pad+span/12:gx(k)+span/12;g.font=`600 ${fs}px -apple-system,Helvetica,Arial,sans-serif`;g.fillText(passed[k].toLocaleString("en-US"),x,h*.86);g.globalAlpha=.65;g.font=`${w<520?10:13}px -apple-system,Helvetica,Arial,sans-serif`;g.fillText(k?`leg ${k}`:"start",x,h*.92);g.globalAlpha=1}}
+let ctx,W,H;const size=()=>{[ctx,W,H]=canvas(c,c.parentElement.clientHeight)};
+const play=ask=>{cancelAnimationFrame(raf);deal();size();if(still&&!ask)return draw(END);t0=performance.now();const f=n=>{const t=(n-t0)/1000;draw(Math.min(t,END));if(t<END)raf=requestAnimationFrame(f);else raf=0};raf=requestAnimationFrame(f)};
+$("#replay").onclick=()=>play(true);play(false);let first=true;onsize(c.parentElement,()=>{if(first){first=false;return}size();if(!raf)draw(END)})}
+
+// 1 builder
+{const b=$("#f1"),list=el("div"),add=el("button","","Add a leg"),eq=el("div","eq"),st=el("div","stats"),say=el("p","say");let legs=[{o:-110,p:.52},{o:-110,p:.52},{o:150,p:.4}];b.append(list,add,eq,st,say);
+const calc=()=>{const ds=legs.map(l=>dec(l.o)),pay=ds.reduce((a,x)=>a*x,1),hit=legs.reduce((a,l)=>a*l.p,1),ev=pay*hit-1;eq.innerHTML=`<i>Payout</i> ${ds.map(x=>Number.isFinite(x)?x.toFixed(2):"–").join(" <i>×</i> ")} <i>=</i> <strong>${Number.isFinite(pay)?pay.toFixed(2)+"×":"–"}</strong><br><i>Chance</i> ${legs.map(l=>pct(l.p,0)).join(" <i>×</i> ")} <i>=</i> <strong>${pct(hit)}</strong>`;
+stats(st,[[usd(100*pay),"$100 returns, stake included"],[pct(hit),`it hits, about 1 in ${(1/hit).toFixed(1)}`],[pct(1/pay),"it needs to hit"],[spct(ev),"expected return per dollar",tone(ev)]]);
+const weak=legs.map((l,i)=>[l.p*dec(l.o)-1,i]).sort((x,y)=>x[0]-y[0])[0];say.innerHTML=Number.isFinite(pay)?(weak[0]<-5e-5?`Leg ${weak[1]+1} is the weakest: on its own it returns ${spct(weak[0])}. Taking it off would raise the ticket's expected return.`:"Every leg holds its own at these numbers."):"American odds are +100 or higher, or -100 or lower."};
+const draw=()=>{list.innerHTML="";legs.forEach((l,i)=>{const r=el("div","leg",`<strong>Leg ${i+1}</strong><label>American odds<input type="number" step="5" value="${l.o}"></label><label><span>Win chance<output>${pct(l.p,0)}</output></span><input type="range" min=".05" max=".95" step=".01" value="${l.p}"></label><button class="x" aria-label="Remove leg ${i+1}">✕</button>`);const[o,p]=r.querySelectorAll("input");o.oninput=()=>{l.o=+o.value;calc()};p.oninput=()=>{l.p=+p.value;$("output",r).textContent=pct(l.p,0);calc()};const x=$(".x",r);x.disabled=legs.length<2;x.onclick=()=>{legs.splice(i,1);draw()};list.append(r)});add.disabled=legs.length>=8;calc()};add.onclick=()=>{legs.push({o:-110,p:.52});draw()};draw()}
+
+// 2 cut
+{const b=$("#f2"),c=el("div","ctl"),w=el("div","waffle"),st=el("div","stats");w.setAttribute("aria-hidden","true");w.innerHTML="<i></i>".repeat(100);b.append(c,w,st);let n=3,o=0;const O=[-105,-110,-120],draw=()=>{const d=dec(O[o]),keep=1-(d/2)**n,k=Math.round(keep*100);[...w.children].forEach((x,i)=>x.classList.toggle("cut",i>=100-k));stats(st,[[pct(keep),"kept by the book, on average","bad"],[usd(100*d**n),"what $100 returns if it hits"],[usd(100*2**n),"what a fair price would return"]])};slider(c,"Legs",1,12,1,n,v=>v,v=>{n=v;draw()});const box=el("div");c.append(box);pick(box,O.map(x=>x+" legs"),1,i=>{o=i;draw()});o=1;box.firstChild.style.margin=0;draw()}
+
+// 3 heat
+{const b=$("#f3"),c=el("div","ctl"),v=el("canvas"),st=el("div","stats");v.id="heat";v.setAttribute("role","img");v.setAttribute("aria-label","Expected return by legs and win chance. It turns positive right of 52.4 percent for any number of legs.");let n=4,p=.55;const P0=.45,P1=.6,L=34,B=24,H=300;
+const draw=()=>{const[g,w]=canvas(v,H),pw=w-L,rh=(H-B)/10,cw=3,dark=matchMedia("(prefers-color-scheme:dark)").matches;for(let k=1;k<=10;k++)for(let x=0;x<pw;x+=cw){const q=P0+(P1-P0)*x/pw,e=(q*D)**k-1,m=Math.min(1,Math.abs(e)/.9)**.6;g.fillStyle=e>=0?`hsl(156 70% ${dark?14+34*m:95-50*m}%)`:`hsl(8 75% ${dark?15+36*m:95-38*m}%)`;g.fillRect(L+x,(k-1)*rh,cw+1,rh-2)}
+g.fillStyle=css("--mute");g.font="12px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="right";for(let k=1;k<=10;k++)g.fillText(k,L-10,(k-.5)*rh+3);g.textAlign="center";for(const q of[.475,.5,.525,.55,.575])g.fillText(pct(q),L+(q-P0)/(P1-P0)*pw,H-4);
+const bx=L+(BE-P0)/(P1-P0)*pw;g.strokeStyle=css("--ink");g.setLineDash([5,4]);g.beginPath();g.moveTo(bx,0);g.lineTo(bx,H-B);g.stroke();g.setLineDash([]);const x=L+(p-P0)/(P1-P0)*pw,y=(n-.5)*rh;g.lineWidth=3;g.strokeStyle=css("--ink");g.fillStyle=css("--raise");g.beginPath();g.arc(x,y,9,0,7);g.fill();g.stroke();g.lineWidth=1;
+const e=(p*D)**n-1;stats(st,[[spct(e),`expected return, ${n} leg${n>1?"s":""} at ${pct(p)}`,tone(e)],[spct(p*D-1),"for one of those legs alone",tone(p*D-1)],[pct(p**n),"chance the ticket hits"]])};
+const s1=slider(c,"Legs (rows)",1,10,1,n,x=>x,x=>{n=x;draw()}),s2=slider(c,"Each leg wins (columns)",P0,P1,.001,p,x=>pct(x),x=>{p=x;draw()});const hit=e=>{const r=v.getBoundingClientRect();n=Math.max(1,Math.min(10,Math.ceil((e.clientY-r.top)/((H-B)/10))));p=Math.max(P0,Math.min(P1,P0+(P1-P0)*(e.clientX-r.left-L)/(r.width-L)));p=Math.round(p*1000)/1000;s1.set(n);s2.set(p);draw()};v.onpointerdown=hit;v.onpointermove=e=>{if(e.pointerType==="mouse"&&e.buttons)hit(e)};b.append(c,v,st);onsize(v,draw)}
+
+// 4 error
+{const b=$("#f4"),c=el("div","ctl"),pl=el("div"),st=el("div","stats");let p=.55,e=.03,n=5;b.append(c,pl,st);const f=(q,k)=>(q*D)**k-1,ks=[1,2,3,4,5,6,7,8],draw=()=>{plot(pl,{lines:[{c:"blue",p:ks.map(k=>[k,f(p,k)])},{c:"bad",d:1,p:ks.map(k=>[k,f(p-e,k)])}],band:ks.map(k=>[k,f(p+e,k),f(p-e,k)]),dots:[[n,f(p,n),"blue"],[n,f(p-e,n),"bad"]],yf:x=>pct(x,0),xf:x=>x,xt:ks,xl:"legs"});stats(st,[[spct(f(p,n)),`what you expect from ${n} legs`,tone(f(p,n))],[spct(f(p-e,n)),`what you get if each leg is ${(e*100).toFixed(1)} points worse`,tone(f(p-e,n))],[((f(p,n)-f(p-e,n))*100).toFixed(1)+" pts",`lost to the mistake. On one leg: ${((f(p,1)-f(p-e,1))*100).toFixed(1)}`]])};slider(c,"You think each leg wins",.5,.6,.005,p,x=>pct(x),x=>{p=x;draw()});slider(c,"You could be off by",0,.06,.005,e,x=>(x*100).toFixed(1)+" points",x=>{e=x;draw()});slider(c,"Legs",1,8,1,n,x=>x,x=>{n=x;draw()});onsize(pl,draw)}
+
+// 5 simulator
+{const b=$("#f5"),c=el("div","ctl"),two=el("div","two"),run=el("button","main","Run 300 seasons");let p=.54,n=4,res,raf;const R=200,S=300,side=["Separate bets","Parlays"].map((t,i)=>{const q=el("div","panel",`<h3>${t}</h3><canvas role="img" aria-label="Simulated bankrolls, ${t.toLowerCase()}"></canvas><div class="stats"></div>`);two.append(q);return{v:$("canvas",q),s:$(".stats",q)}});b.append(c,run,two);run.style.marginBottom="22px";
+const sim=()=>{res=[[],[]];for(let s=0;s<S;s++){const a=new Float32Array(R+1),z=new Float32Array(R+1);a[0]=z[0]=1000;for(let r=1;r<=R;r++){let w=0;for(let k=0;k<n;k++)if(Math.random()<p)w++;const A=Math.min(20,a[r-1]),Z=Math.min(20,z[r-1]);a[r]=a[r-1]-A+A/n*w*D;z[r]=z[r-1]-Z+(w===n?Z*D**n:0)}res[0].push(a);res[1].push(z)}};
+const paint=u=>{const ends=res.flat().map(a=>a[R]).sort((x,y)=>x-y),top=Math.max(2000,ends[Math.floor(ends.length*.97)]*1.05);side.forEach(({v},i)=>{const[g,w,h]=canvas(v,240),X=r=>46+r/R*(w-52),Y=m=>8+(1-Math.min(m,top)/top)*(h-26),to=Math.floor(R*u);g.font="12px -apple-system,Helvetica,Arial,sans-serif";g.fillStyle=css("--mute");g.strokeStyle=css("--line");g.textAlign="right";for(const t of ticks(0,top,4)){g.beginPath();g.moveTo(46,Y(t));g.lineTo(w,Y(t));g.stroke();g.fillText("$"+(t>=1000?t/1000+"k":t),40,Y(t)+4)}g.textAlign="center";g.fillText("200 rounds",(46+w)/2,h-2);
+for(let s=0;s<90;s++){const a=res[i][s];g.strokeStyle=css(a[R]>=1000?"--good":"--bad");g.globalAlpha=.3;g.beginPath();for(let r=0;r<=to;r+=2)r?g.lineTo(X(r),Y(a[r])):g.moveTo(X(r),Y(a[r]));g.stroke()}g.globalAlpha=1;g.strokeStyle=css("--ink");g.setLineDash([4,4]);g.beginPath();g.moveTo(46,Y(1000));g.lineTo(w,Y(1000));g.stroke();g.setLineDash([])})};
+const sum=()=>side.forEach(({s},i)=>{const e=res[i].map(a=>a[R]).sort((x,y)=>x-y),avg=e.reduce((x,y)=>x+y,0)/S;stats(s,[[usd(avg,0),"average finish"],[usd((e[149]+e[150])/2,0),"middle season"],[pct(e.filter(x=>x<999.99).length/S,0),"of seasons lose money"],[pct(e.filter(x=>x<1).length/S,0),"go broke"]])});
+const go=ask=>{cancelAnimationFrame(raf);sim();sum();if(still&&!ask)return paint(1);const t=performance.now(),f=q=>{const u=Math.min(1,(q-t)/1400);paint(u);raf=u<1?requestAnimationFrame(f):0};raf=requestAnimationFrame(f)};
+slider(c,"Each leg truly wins",.48,.6,.005,p,x=>pct(x),x=>{p=x;sim();sum();paint(1)});slider(c,"Legs per round",2,8,1,n,x=>x,x=>{n=x;sim();sum();paint(1)});run.onclick=()=>go(true);sim();sum();onsize(two,()=>paint(1));let seen=false;new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)&&!seen){seen=true;o.disconnect();go(false)}},{threshold:.3}).observe(two)}
+
+// 6 kelly
+{const b=$("#f6"),c=el("div","ctl"),k=el("div"),pl=el("div"),br=el("div","bars"),st=el("div","stats"),say=el("p","say");let p=.56,n=3;k.innerHTML=key([["blue","One leg"],["violet","The parlay"]]);b.append(c,k,pl,st,say,br);br.style.marginTop="18px";const g=(q,o,f)=>q*Math.log(1+(o-1)*f)+(1-q)*Math.log(1-f),K=(q,o)=>Math.max(0,(q*o-1)/(o-1)),draw=()=>{const P=p**n,O=D**n,a=K(p,D),z=K(P,O),ga=g(p,D,a),gz=g(P,O,z),mx=Math.max(.06,Math.min(.6,a*2.4)),xs=[...Array(101).keys()].map(i=>i/100*mx),hi=Math.max(ga,gz,.0005);plot(pl,{lines:[{c:"blue",p:xs.map(f=>[f,g(p,D,f)])},{c:"violet",p:xs.map(f=>[f,g(P,O,f)])}],dots:[[a,ga,"blue"],[z,gz,"violet"]],y0:-hi*1.4,y1:hi*1.2,yf:x=>pct(x,2),xf:x=>pct(x,0),xl:"share of bankroll staked"});
+stats(st,[[pct(a),"best stake on one leg"],[pct(z),`best stake on the ${n}-leg parlay`],[pct(P*O-1),"parlay's expected return",tone(P*O-1)]]);say.innerHTML=a>0?`Growth from the same ${n} games, each way at its best stake:`:"There is no edge at this win chance, so the best stake is nothing.";br.hidden=a<=0;bars(br,[["One at a time",n*ga,pct(Math.exp(n*ga)-1,2),"blue"],["As a parlay",gz,pct(Math.exp(gz)-1,2),"violet"]])};slider(c,"Each leg wins",.5,.62,.005,p,x=>pct(x),x=>{p=x;draw()});slider(c,"Legs",2,8,1,n,x=>x,x=>{n=x;draw()});onsize(pl,draw)}
+
+// 7 correlation
+{const b=$("#f7"),c=el("div","ctl"),two=el("div","two"),v=el("canvas"),r=el("div"),st=el("div","stats"),say=el("p","say");v.setAttribute("role","img");v.setAttribute("aria-label","Scatter of simulated games by the two legs' results");let p1=.55,p2=.55,rho=.35,price=175;const pts=[...Array(1100)].map(()=>[gauss(),gauss()]);r.append(st,say);two.append(v,r);b.append(c,two);st.style.marginTop=0;
+const joint=()=>{const a=-inv(p1),t=-inv(p2),s=Math.sqrt(1-rho*rho),N=600,h=(8-a)/N;let q=0;for(let i=0;i<=N;i++){const x=a+i*h;q+=(i%N?1:.5)*Math.exp(-x*x/2)*Phi((rho*x-t)/s)}return q*h/Math.sqrt(2*Math.PI)};
+const draw=()=>{const[g,w,h]=canvas(v,Math.min(340,Math.max(260,v.clientWidth))),a=-inv(p1),t=-inv(p2),X=x=>w/2+x*w/6.6,Y=y=>h/2-y*h/6.6,s=Math.sqrt(1-rho*rho);g.fillStyle=css("--raise");g.fillRect(0,0,w,h);g.fillStyle=css("--good");g.globalAlpha=.1;g.fillRect(X(a),0,w-X(a),Y(t));for(const[x,z]of pts){const y=rho*x+s*z,ok=x>a&&y>t;g.fillStyle=css(ok?"--good":"--mute");g.globalAlpha=ok?.85:.35;g.beginPath();g.arc(X(x),Y(y),2.1,0,7);g.fill()}g.globalAlpha=1;g.strokeStyle=css("--ink");g.beginPath();g.moveTo(X(a),0);g.lineTo(X(a),h);g.moveTo(0,Y(t));g.lineTo(w,Y(t));g.stroke();g.fillStyle=css("--ink");g.font="12px -apple-system,Helvetica,Arial,sans-serif";g.textAlign="right";g.fillText("both win",w-10,18);
+const j=joint(),ev=j*dec(price)-1;stats(st,[[pct(p1*p2),`if you just multiply. Fair odds ${amer(p1*p2)}`],[pct(j),`with the link. Fair odds ${amer(j)}`,j>p1*p2+5e-4?"good":j<p1*p2-5e-4?"bad":""],[Number.isFinite(ev)?spct(ev):"–","expected return at the book's odds",tone(ev)]]);const dj=j-p1*p2;say.innerHTML=Math.abs(dj)<5e-4?"No link, so multiplying gives the right answer.":`The link makes this ticket hit ${(Math.abs(dj)*100).toFixed(1)} percentage points ${dj>0?"more":"less"} often than multiplying suggests.`};
+slider(c,"Leg 1 wins",.3,.8,.01,p1,x=>pct(x,0),x=>{p1=x;draw()});slider(c,"Leg 2 wins",.3,.8,.01,p2,x=>pct(x,0),x=>{p2=x;draw()});slider(c,"How linked they are",-.8,.8,.05,rho,x=>x.toFixed(2),x=>{rho=x;draw()});const l=el("label","","Book's odds for both"),i=el("input");Object.assign(i,{type:"number",step:5,value:price});i.oninput=()=>{price=+i.value;draw()};l.append(i);c.append(l);onsize(v,draw)}
+
+// 8 near miss
+{const b=$("#f8"),c=el("div","ctl"),br=el("div","bars"),say=el("p","say");let n=6,p=.52;b.append(c,br,say);const C=(a,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(a-k+i)/i;return r},draw=()=>{const f=k=>C(n,k)*p**k*(1-p)**(n-k);bars(br,[...Array(n+1).keys()].reverse().map(k=>[k===n?"All "+n+" win":k===n-1?"One short":k+" of "+n,f(k),pct(f(k)),k===n?"good":k===n-1?"bad":"mute"]));say.innerHTML=`You will miss by exactly one leg <strong>${(f(n-1)/f(n)).toFixed(1)} times</strong> as often as you win.`};slider(c,"Legs",2,10,1,n,x=>x,x=>{n=x;draw()});slider(c,"Each leg wins",.4,.8,.01,p,x=>pct(x,0),x=>{p=x;draw()});draw()}
+
+// 9 hedge
+{const b=$("#f9"),c=el("div","ctl"),br=el("div","bars"),st=el("div","stats");const R=700,F=R/D;let s=.5,q=.5;b.append(c,br,st);const draw=()=>{const h=F*s,w=R-h,l=h*(D-1),ev=q*w+(1-q)*l;bars(br,[["Last leg wins",w,usd(w,0),"good"],["Last leg loses",l,usd(l,0),"blue"]]);stats(st,[[usd(h,0),"bet on the other side"],[usd(ev,0),"worth on average"],[usd(ev-q*R,0),ev-q*R<-.5?"what the hedge costs, on average":"change from not hedging",tone(ev-q*R)]])};slider(c,"How much to hedge",0,1,.05,s,x=>x===0?"nothing":x===1?"fully":pct(x,0),x=>{s=x;draw()});slider(c,"Chance the last leg wins",.3,.7,.01,q,x=>pct(x,0),x=>{q=x;draw()});draw()}
+
+// 10 relatives
+{const b=$("#f10"),box=el("div");pick(b,["Round robin","Teaser","Profit boost"],0,i=>V[i]());b.append(box);const V=[()=>{box.innerHTML=`<p class="say" style="margin:0 0 18px">Every possible pair from a group of teams, each as its own 2-leg parlay. Shown at -110 with $10 a ticket.</p>`;const c=el("div","ctl"),t=el("div","table"),y=el("p","say");box.append(c,t,y);let n=5;const f=()=>{const N=n*(n-1)/2;t.innerHTML=`<table><thead><tr><th>Teams that win</th><th>Tickets that cash</th><th>Profit on ${usd(N*10,0)}</th></tr></thead><tbody>${[...Array(n+1).keys()].reverse().map(k=>{const m=k*(k-1)/2,x=m*10*D*D-N*10;return`<tr><td>${k} of ${n}</td><td>${m} of ${N}</td><td class="${tone(x)}">${usd(x)}</td></tr>`}).join("")}</tbody></table>`;y.textContent="It softens the all-or-nothing. The book's cut on each ticket is the same as on any 2-leg parlay."};slider(c,"Teams",3,8,1,n,x=>x,x=>{n=x;f()});f()},
+()=>{box.innerHTML=`<p class="say" style="margin:0 0 18px">You move every spread your way, often by 6 points in football, for a much smaller payout. Every leg must still win.</p>`;const c=el("div","ctl"),st=el("div","stats");box.append(c,st);let n=2,o=1;const O=[-110,-120,-130,-140],f=()=>{const need=(1/dec(O[o]))**(1/n);stats(st,[[pct(need),"each leg must win to break even"],[amer(need),"the same bar, as odds"],[usd(100*dec(O[o])),"what $100 returns"]])};slider(c,"Legs",2,4,1,n,x=>x,x=>{n=x;f()});const w=el("div");c.append(w);pick(w,O.map(String),1,i=>{o=i;f()});w.firstChild.style.margin=0;f();box.append(el("p","say","The extra points are worth most when they cross common winning margins, such as 3 and 7 in the NFL. College margins are more spread out, so the same points tend to buy less."))},
+()=>{box.innerHTML=`<p class="say" style="margin:0 0 18px">A boost raises the winnings and leaves the returned stake alone. It can turn a losing ticket into a good one. Shown with -110 legs.</p>`;const c=el("div","ctl"),st=el("div","stats"),y=el("p","say");box.append(c,st,y);let n=3,p=.5,z=.3;const f=()=>{const O=D**n,P=p**n,a=P*O-1,e=P*(1+(O-1)*(1+z))-1,need=(1/P-1)/(O-1)-1;stats(st,[[spct(a),"without the boost",tone(a)],[spct(e),"with the boost",tone(e)],[need>0?pct(need):"none","boost needed to break even"]]);y.textContent="Read the terms. Small maximum stakes and minimum leg counts limit what a boost is worth."};slider(c,"Legs",1,8,1,n,x=>x,x=>{n=x;f()});slider(c,"Each leg wins",.45,.6,.005,p,x=>pct(x),x=>{p=x;f()});slider(c,"Profit boost",0,1,.05,z,x=>pct(x,0),x=>{z=x;f()});f()}];V[0]()}
+</script>
+</body>
+</html>
